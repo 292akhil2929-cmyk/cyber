@@ -28,3 +28,7 @@ For a quick demonstration run `python simulate.py --seeds 1 --out demo_results`.
 ## Test coverage
 
 The tests independently reconstruct the required switch from the recorded sensor stream and check the applied acceleration over all 450 runs. Focused checks cover immediate fallback on position loss, two extra confirmation ticks in the sustained case, and identical switching ticks for nominal versus shared-bias runs.
+
+## Web replay
+
+The Vercel site replays the checked-in seed-zero trace and calculates the scenario summaries directly from the checked-in CSVs. Use the scenario controls and time slider to inspect the applied mode and deviation. The report PDF is included alongside the simulator and test output.

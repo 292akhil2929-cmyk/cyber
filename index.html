@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore 450 reproducible UAV safety simulations and see how sensor confirmation changes the fallback decision.">
+<title>UAV safety under uncertain navigation · CS F436</title>
+<link rel="stylesheet" href="study.css">
+<script src="study.js" defer></script>
+</head>
+<body>
+<header class="mast wrap">
+  <a class="brand" href="./" aria-label="UAV safety study home"><span aria-hidden="true">+</span> CPS FLIGHT STUDY</a>
+  <a class="external" href="https://github.com/292akhil2929-cmyk/cyber">Source on GitHub <span aria-hidden="true">↗</span></a>
+</header>
+<main class="wrap">
+  <section class="intro" aria-labelledby="page-title">
+    <div><p class="tag">CS F436 / TOPIC 02</p><h1 id="page-title">UAV safety under<br>uncertain navigation</h1></div>
+    <p class="lede">How long should a controller wait before it stops trusting a position reading? Compare three policies across 450 recorded simulation runs.</p>
+  </section>
+  <section class="lab" aria-labelledby="lab-title">
+    <div class="lab-head">
+      <div><p class="tag">SEED 00 / TRACE REPLAY</p><h2 id="lab-title">Cross-track deviation</h2></div>
+      <div class="legend" aria-label="Chart series"><span class="baseline">Baseline</span><span class="one">One sample</span><span class="three">Three samples</span></div>
+    </div>
+    <div class="experiment">
+      <fieldset id="scenario-list">
+        <legend>Scenario</legend>
+        <label><input type="radio" name="scenario" value="disagreement" checked><span>Sustained disagreement</span></label>
+        <label><input type="radio" name="scenario" value="nominal"><span>Nominal noise</span></label>
+        <label><input type="radio" name="scenario" value="outlier"><span>Single outlier</span></label>
+        <label><input type="radio" name="scenario" value="missing"><span>Position loss</span></label>
+        <label><input type="radio" name="scenario" value="shared_bias"><span>Shared bias</span></label>
+      </fieldset>
+      <div class="plot">
+        <p class="unit">Absolute deviation / metres</p>
+        <canvas id="chart" role="img" aria-describedby="plot-desc" aria-label="Seed zero cross-track deviation for three controller policies"></canvas>
+        <p id="plot-desc" class="sr-only">Use the time slider and mode readouts to inspect the trace. The results table below summarizes all thirty runs per policy.</p>
+        <div class="timeline"><label for="tick">Time <output id="time" for="tick">3.0 s</output></label><input id="tick" type="range" min="0" max="119" value="30" step="1" disabled></div>
+        <dl class="readouts"><div><dt>Baseline</dt><dd id="baseline-now">—</dd></div><div><dt>One sample</dt><dd id="one-now">—</dd></div><div><dt>Three samples</dt><dd id="three-now">—</dd></div></dl>
+      </div>
+    </div>
+    <p id="status" role="status">Loading recorded runs…</p>
+    <noscript><p>Enable JavaScript to compare recorded runs, or download the CSV below.</p></noscript>
+  </section>
+  <section class="evidence" aria-labelledby="summary-title">
+    <div class="evidence-intro"><p class="tag">30 SEEDS / PER POLICY</p><h2 id="summary-title">Across all runs</h2><p id="scenario-note">The reference and primary readings disagree from 3.0 seconds onward.</p></div>
+    <div class="table-wrap"><table><caption id="summary-caption">Sustained disagreement</caption>
+      <thead><tr><th scope="col">Policy</th><th scope="col">Fallbacks</th><th scope="col">Median delay</th><th scope="col">Median peak</th></tr></thead>
+      <tbody id="summary"><tr><td colspan="4">Loading results…</td></tr></tbody>
+    </table></div>
+  </section>
+  <footer class="page-foot"><span>Synthetic data · one-axis model</span><a href="results/summary.csv" download>All 450 runs ↓</a><a href="results/trace_seed0.csv" download>Seed 0 trace ↓</a><a href="CPS_UAV_Safety_Report.pdf">Read the report ↗</a></footer>
+</main>
+</body>
+</html>
