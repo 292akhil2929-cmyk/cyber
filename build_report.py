@@ -138,10 +138,10 @@ rows=[["Case / controller","Fallback","Median peak (m)","Final |x| (m)","Drift* 
 for case,name in [("bias","4 m primary bias"),("gust","Primary bias + gust"),("velocity","Primary bias + velocity error"),("shared","Shared 4 m bias")]:
     for pol,tag in [("n3","N=3"),("two_of_three","2 of 3")]:
         a=run(case,pol)
-        rows.append([f'{name} / {tag}',f'{a["fallback"]}/200',f'{a["peak"]:.3f}',f'{a["final"]:.3f}',f'{a["drift"]:.3f}' if a["drift"] is not None else "-"])
+        rows.append([f'{name} / {tag}',f'{a["fallback"]}/200',f'{a["peak"]:.4f}',f'{a["final"]:.4f}',f'{a["drift"]:.4f}' if a["drift"] is not None else "-"])
 table(rows,[194,67,95,73,63])
 p("* Drift is the largest distance from the switch position. The median uses switched runs only. In the shared-bias case, N=3 switched in three runs and two-of-three in 96. Those counts exactly match nominal switches on the same seeds.", "note")
-p("Under the strong primary bias, no monitor left 4.002 m median final offset. N=3 reduced the final offset to 0.269 m with ideal velocity. Its median final offset increased to 0.372 m with the gust and to 1.719 m with biased, noisy velocity. Its median post-switch drift rose from 0.181 m to 1.589 m in the velocity stress. A correct switch therefore does not establish recovery.")
+p("Under the strong primary bias, no monitor left 4.002 m median final offset. N=3 reduced the final offset to 0.2685 m with ideal velocity. Its median final offset increased to 0.3715 m with the gust and to 1.719 m with biased, noisy velocity. Its median post-switch drift rose from 0.181 m to 1.589 m in the velocity stress. A correct switch therefore does not establish recovery.")
 p("The gust adds 0.80 m/s² from 5.0 s to 7.0 s. In the velocity stress, both controllers receive true velocity plus 0.15 m/s bias and AR(1) error with coefficient 0.85 and stationary SD 0.35 m/s. This models a shared control input with imperfect sensing. It does not model a full navigation estimator or a validated wind profile.")
 p("Why the shared-bias failure matters","sub")
 p("A 4 m offset applied to both position sources cancels in the residual. Their switch timing matches nominal cases, even though the true position can depart substantially. N=3 produced a 4.003 m median final offset in this case. Redundancy only improves observability when the reference adds information that survives the failure.")
@@ -173,3 +173,4 @@ def footer(c,doc):
 doc=SimpleDocTemplate(str(args.output),pagesize=A4,leftMargin=53,rightMargin=53,topMargin=48,bottomMargin=56,
                       title="UAV Safety Under Uncertain Navigation")
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
+
