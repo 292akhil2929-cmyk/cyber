@@ -15,3 +15,19 @@
 @media(max-width:710px){.hero-copy{padding:22px}.shot{border:1px solid #111;border-top:0}.strip div,.strip div:first-child{padding:10px 8px}.inspection{border-left:0;border-top:1px solid #111}.section{margin-top:45px}}
 
 @media(max-width:710px){.hero h1{font-size:clamp(2.35rem,10vw,4.5rem)}.hero-copy{min-width:0}.section h2{overflow-wrap:anywhere}}
+
+/* Swiss-inspired signal-red composition */
+.hero-copy{background:#e63946;color:#111;border:1px solid #111}
+.hero-copy .eyebrow{color:#111}.hero-copy .eyebrow i{background:#111}
+.hero h1 em{color:#fff}.hero-copy .intro{color:#111}
+.hero-copy .primary{background:#111;color:#fff}.hero-copy .primary:hover{background:#333}
+.hero-copy .text-link{color:#111}
+.shot img{filter:grayscale(1) contrast(1.17)}
+.strip div:first-child{background:#111;color:#fff}.strip div:first-child dt{color:#e5e7eb}
+.strip div:nth-child(2){background:#e5e7eb}
+.strip div:nth-child(3){background:#e63946}.strip div:nth-child(3) dt,.strip div:nth-child(3) small{color:#111}
+.section-head{border-top:4px solid #111;padding-top:18px}
+.section-head h2{color:#e63946}
+.inspection{background:#111;color:#fff}.inspection dt,.inspection .caption{color:#e5e7eb}.inspection dd{color:#fff}.inspection .eyebrow{color:#ff9ea5}
+.evidence{background:#e5e7eb;padding:28px 20px}.evidence h2{color:#e63946}
+@media(max-width:710px){.evidence{padding:20px 12px}.hero-copy{padding:22px}.strip div:nth-child(3){border-right:0}}
