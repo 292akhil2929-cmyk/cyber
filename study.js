@@ -4,10 +4,10 @@ const $ = selector => document.querySelector(selector);
 const number = (n, places = 2) => n == null ? "—" : n.toFixed(places);
 const opt = (value, label) => new Option(label, value);
 const policyInfo = {
-  baseline: ["No monitor", "#a7b6c6"], n1: ["N = 1", "#d1a8f8"],
-  n2: ["N = 2", "#a8b5f6"], n3: ["N = 3", "#89e1c9"],
-  n4: ["N = 4", "#9fc9ec"], n5: ["N = 5", "#d3ddeb"],
-  two_of_three: ["2 of 3", "#ffad75"],
+  baseline: ["No monitor", "#777d80"], n1: ["N = 1", "#977b7e"],
+  n2: ["N = 2", "#686b70"], n3: ["N = 3", "#e63946"],
+  n4: ["N = 4", "#4b5155"], n5: ["N = 5", "#111111"],
+  two_of_three: ["2 of 3", "#9a202c"],
 };
 const cases = {
   bias: ["4 m primary bias", "Only the primary position is biased. Velocity is ideal."],
@@ -67,15 +67,15 @@ function plot(canvas, xDomain, yDomain, xTicks, yTicks, opts = {}) {
     if (fill) { ctx.fillStyle = color; ctx.fill(); }
     else { ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke(); }
   };
-  ctx.fillStyle = "#b4bfc8";
+  ctx.fillStyle = "#333333";
   ctx.textAlign = "right";
   yTicks.forEach(value => {
-    line(box.left, y(value), box.right, y(value), "#344653");
+    line(box.left, y(value), box.right, y(value), "#c1c5c8");
     ctx.fillText(String(value), box.left - 7, y(value) + 3);
   });
   ctx.textAlign = "center";
   xTicks.forEach(([value, title]) => {
-    line(x(value), box.top, x(value), box.bottom, "#25343f");
+    line(x(value), box.top, x(value), box.bottom, "#e5e7eb");
     ctx.fillText(title, x(value), box.bottom + 17);
   });
   return { ctx, box, x, y, line, path, dot };
@@ -112,7 +112,7 @@ function updateSweep() {
     });
     graph.ctx.globalAlpha = 1;
   });
-  graph.dot(row.false * 100 / row.seeds, row.p90_penalized, 7, "#fff0db", false);
+  graph.dot(row.false * 100 / row.seeds, row.p90_penalized, 7, "#111111", false);
 }
 
 function choosePoint(event) {
@@ -173,9 +173,9 @@ function updateReplay() {
   const marker = (index + 1) * study.dt;
   if (chart && caseId !== "nominal") {
     const at = chart.x(study.onset);
-    chart.line(at, chart.box.top, at, chart.box.bottom, "#a9bdc5", [3, 4]);
+    chart.line(at, chart.box.top, at, chart.box.bottom, "#595e60", [3, 4]);
   }
-  if (chart) chart.line(chart.x(marker), chart.box.top, chart.x(marker), chart.box.bottom, "#ffd1aa", [3, 4]);
+  if (chart) chart.line(chart.x(marker), chart.box.top, chart.x(marker), chart.box.bottom, "#e63946", [3, 4]);
   $("#trace-reads").replaceChildren(...Object.entries(series).map(([key, rows]) => {
     const [label, color] = policyInfo[key];
     if (chart) {
