@@ -12,7 +12,7 @@ python simulate.py --seeds 200 --out results/v2
 python -m http.server 8080
 ```
 
-Open http://localhost:8080 for the results dashboard. The GitHub-linked production deployment is https://cyber-psi-seven.vercel.app/.
+The measured console output is in `sample_run.txt`. Open http://localhost:8080 for the results dashboard. The GitHub-linked production deployment is https://cyber-psi-seven.vercel.app/.
 
 ## What the experiments measure
 

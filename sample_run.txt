@@ -1,16 +1,10 @@
-Scenario        Policy   Fallback   Median delay   Median peak
-nominal         baseline  0/30      -              0.069 m
-nominal         one       6/30      -              0.065 m
-nominal         three     0/30      -              0.069 m
-outlier         baseline  0/30      -              0.142 m
-outlier         one      30/30      0.00 s         0.040 m
-outlier         three     0/30      -              0.142 m
-disagreement    baseline  0/30      -              4.114 m
-disagreement    one      30/30      0.00 s         0.040 m
-disagreement    three    30/30      0.20 s         0.276 m
-missing         baseline  0/30      -              0.611 m
-missing         one      30/30      0.00 s         0.040 m
-missing         three    30/30      0.00 s         0.048 m
-shared_bias     baseline  0/30      -              4.114 m
-shared_bias     one       6/30      6.40 s         4.114 m
-shared_bias     three     0/30      -              4.114 m
+Command: python simulate.py --seeds 200 --out results/v2
+
+126,000 detector trials and 5,600 closed-loop runs.
+Zero alarms in 200 runs: exact one-sided 95% bound 1.49%.
+{'case': 'bias', 'policy': 'n3', 'seeds': 200, 'fallback': 200, 'peak': 0.2685, 'final': 0.2685, 'drift': 0.1806}
+{'case': 'bias', 'policy': 'two_of_three', 'seeds': 200, 'fallback': 200, 'peak': 0.1044, 'final': 0.1034, 'drift': 0.0866}
+{'case': 'gust', 'policy': 'n3', 'seeds': 200, 'fallback': 200, 'peak': 0.3755, 'final': 0.3715, 'drift': 0.4594}
+{'case': 'gust', 'policy': 'two_of_three', 'seeds': 200, 'fallback': 200, 'peak': 0.5371, 'final': 0.5371, 'drift': 0.5534}
+{'case': 'velocity', 'policy': 'n3', 'seeds': 200, 'fallback': 200, 'peak': 1.8695, 'final': 1.719, 'drift': 1.5889}
+{'case': 'velocity', 'policy': 'two_of_three', 'seeds': 200, 'fallback': 200, 'peak': 1.7508, 'final': 1.6255, 'drift': 1.507}
