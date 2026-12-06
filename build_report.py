@@ -7,7 +7,7 @@ from reportlab.graphics.shapes import Drawing, Circle, Line, Polygon, PolyLine, 
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Image
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--data", type=Path, default=Path("results/v2/study.json"))
@@ -94,14 +94,12 @@ p("CS F436  /  TOPIC 2  /  REVISED MINI-PROJECT","label")
 p("UAV safety under<br/>uncertain navigation","cover")
 p("How sensor confirmation changes detection delay, false fallback, and physical drift","deck")
 p("1. Problem description","sub")
-p("A cyber-physical feedback controller [1] uses a position estimate to decide how to move the aircraft. If a sensor supplies biased data, the controller can command motion away from the desired route while apparently correcting its input. A monitor that switches to braking on the first unusual sample can limit that movement. The same policy can also interrupt normal operation on sensor noise. Waiting for several confirmations changes both effects.")
-p("Research question","sub")
-p("How do the threshold and confirmation rule trade early intervention against false fallback, and when does successful switching leave the modeled vehicle far from its route?")
-p("Contribution","sub")
-p("This study implements a paired-seed detector sweep and a separate closed-loop experiment. It compares five streak lengths with a two-of-three voting rule. It measures both the decision to switch and the position left behind by braking. The acceptance test checks the actuator trace against an independently specified switching schedule.")
-p(f"The detector sweep contains <b>{data['detector_runs']:,} trials</b>. The closed-loop experiment contains <b>{data['stress_runs']:,} runs</b> with a different seed range. In the reference sweep slice, three consecutive readings at 0.70 m produced 1/200 nominal false switches and 0.60 s median detection delay. Two-of-three voting at the same threshold produced 74/200 false switches and 0.20 s median delay among post-fault detections.")
-p("Scope","sub")
-p("The prototype uses a one-axis plant and synthetic sensor faults. It studies decision timing and cross-track displacement over 12 seconds. All measurements in this report come from simulation.")
+p("A drone controller relies on a position reading. If that reading is wrong, the drone may move away from its route. Our monitor compares two position readings and switches to braking when they disagree. Waiting for more evidence can reduce false alarms, but it also delays the switch [1].")
+p("What we built","sub")
+p("We simulated six confirmation rules across different thresholds, noise levels and faults. We also ran a separate flight simulation to see how far the vehicle drifts after braking. All results are from a one-axis model.")
+story.append(Image("assets/report-sweep.png",width=488,height=204))
+p("Figure 1. The website lets users choose noise, fault size, confirmation rule and threshold. The chart compares false switches with detection delay; the right panel shows the selected setting.", "note")
+p("In the example above, N=3 at 0.70 m produced 1 false switch in 200 normal runs and a median 0.60 s delay among detections.")
 
 page("SYSTEM AND PROTOCOL","2. Architecture and methods")
 story.append(block_diagram())
@@ -142,9 +140,10 @@ for case,name in [("bias","4 m primary bias"),("gust","Primary bias + gust"),("v
 table(rows,[194,67,95,73,63])
 p("* Drift is the largest distance from the switch position. The median uses switched runs only. In the shared-bias case, N=3 switched in three runs and two-of-three in 96. Those counts exactly match nominal switches on the same seeds.", "note")
 p("Under the strong primary bias, no monitor left 4.002 m median final offset. N=3 reduced the final offset to 0.2685 m with ideal velocity. Its median final offset increased to 0.3715 m with the gust and to 1.719 m with biased, noisy velocity. Its median post-switch drift rose from 0.181 m to 1.589 m in the velocity stress. A correct switch therefore does not establish recovery.")
-p("The gust adds 0.80 m/s² from 5.0 s to 7.0 s. In the velocity stress, both controllers receive true velocity plus 0.15 m/s bias and AR(1) error with coefficient 0.85 and stationary SD 0.35 m/s. This models a shared control input with imperfect sensing. It does not model a full navigation estimator or a validated wind profile.")
-p("Why the shared-bias failure matters","sub")
-p("A 4 m offset applied to both position sources cancels in the residual. Their switch timing matches nominal cases, even though the true position can depart substantially. N=3 produced a 4.003 m median final offset in this case. Redundancy only improves observability when the reference adds information that survives the failure.")
+p("The gust applies 0.80 m/s² from 5 to 7 s. The velocity test adds bias and correlated noise to the controller's velocity input. These are simulated disturbances, not flight measurements.")
+story.append(Image("assets/report-replay.png",width=488,height=204))
+p("Figure 3. The website replay shows how position changes over time. Users can choose a stress case, play the trace and compare the policies in the table below it.", "note")
+p("A shared 4 m bias cancels when the two sensors are compared. N=3 switched in 3/200 runs, at the same times as nominal runs, and the median final offset was 4.003 m.")
 
 page("VERIFICATION AND REFERENCES","6. Independent checks and limitations")
 p("The production detector uses a counter or a rolling window, then latches. The acceptance oracle never asks that detector for the expected decision. It converts immutable residuals to symbols and finds the first literal streak or earliest pair of exceedance indices no more than two ticks apart. Missing measurements are evaluated as explicit events. The actuator checker then verifies the observed mode and braking command against that schedule.")
@@ -175,4 +174,5 @@ def footer(c,doc):
 doc=SimpleDocTemplate(str(args.output),pagesize=A4,leftMargin=53,rightMargin=53,topMargin=48,bottomMargin=56,
                       title="UAV Safety Under Uncertain Navigation")
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
+
 
