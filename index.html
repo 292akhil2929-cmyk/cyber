@@ -2,55 +2,98 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explore 450 reproducible UAV safety simulations and see how sensor confirmation changes the fallback decision.">
-<title>UAV safety under uncertain navigation · CS F436</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11171c">
+<meta name="description" content="An interactive UAV safety study comparing false fallback, detection delay and post-switch drift.">
+<title>UAV Flight Safety Lab · CS F436</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="study.css">
 <script src="study.js" defer></script>
 </head>
 <body>
-<header class="mast wrap">
-  <a class="brand" href="./" aria-label="UAV safety study home"><span aria-hidden="true">+</span> CPS FLIGHT STUDY</a>
-  <a class="external" href="https://github.com/292akhil2929-cmyk/cyber">Source on GitHub <span aria-hidden="true">↗</span></a>
+<a class="skip" href="#content">Skip to experiment</a>
+<header class="mast">
+  <a class="brand" href="./"><span class="reticle" aria-hidden="true"></span> UAV FLIGHT SAFETY LAB</a>
+  <nav aria-label="Project navigation"><a href="#sweep">Trade-off</a><a href="#replay">Replay</a><a href="CPS_UAV_Safety_Report.pdf">Report <span aria-hidden="true">↗</span></a></nav>
 </header>
-<main class="wrap">
-  <section class="intro" aria-labelledby="page-title">
-    <div><p class="tag">CS F436 / TOPIC 02</p><h1 id="page-title">UAV safety under<br>uncertain navigation</h1></div>
-    <p class="lede">How long should a controller wait before it stops trusting a position reading? Compare three policies across 450 recorded simulation runs.</p>
-  </section>
-  <section class="lab" aria-labelledby="lab-title">
-    <div class="lab-head">
-      <div><p class="tag">SEED 00 / TRACE REPLAY</p><h2 id="lab-title">Cross-track deviation</h2></div>
-      <div class="legend" aria-label="Chart series"><span class="baseline">Baseline</span><span class="one">One sample</span><span class="three">Three samples</span></div>
+<main id="content">
+  <section class="hero block" aria-labelledby="headline">
+    <div class="hero-copy">
+      <p class="eyebrow"><i></i> CS F436 · TOPIC 02</p>
+      <h1 id="headline">Holding course<br>under <em>uncertainty.</em></h1>
+      <p class="intro">When should a UAV stop trusting position data? Follow the trade-off between faster fallback, false alarms, and the drift that braking leaves behind.</p>
+      <div class="hero-actions"><a class="primary" href="#sweep">Explore the experiment <span aria-hidden="true">↓</span></a><a href="CPS_UAV_Safety_Report.pdf" class="text-link">Read the report <span aria-hidden="true">↗</span></a></div>
     </div>
-    <div class="experiment">
-      <fieldset id="scenario-list">
-        <legend>Scenario</legend>
-        <label><input type="radio" name="scenario" value="disagreement" checked><span>Sustained disagreement</span></label>
-        <label><input type="radio" name="scenario" value="nominal"><span>Nominal noise</span></label>
-        <label><input type="radio" name="scenario" value="outlier"><span>Single outlier</span></label>
-        <label><input type="radio" name="scenario" value="missing"><span>Position loss</span></label>
-        <label><input type="radio" name="scenario" value="shared_bias"><span>Shared bias</span></label>
-      </fieldset>
-      <div class="plot">
-        <p class="unit">Absolute deviation / metres</p>
-        <canvas id="chart" role="img" aria-describedby="plot-desc" aria-label="Seed zero cross-track deviation for three controller policies"></canvas>
-        <p id="plot-desc" class="sr-only">Use the time slider and mode readouts to inspect the trace. The results table below summarizes all thirty runs per policy.</p>
-        <div class="timeline"><label for="tick">Time <output id="time" for="tick">3.0 s</output></label><input id="tick" type="range" min="0" max="119" value="30" step="1" disabled></div>
-        <dl class="readouts"><div><dt>Baseline</dt><dd id="baseline-now">—</dd></div><div><dt>One sample</dt><dd id="one-now">—</dd></div><div><dt>Three samples</dt><dd id="three-now">—</dd></div></dl>
+    <figure class="shot">
+      <img src="assets/drone.webp" width="1250" height="833" alt="An illustrative quadcopter hovering in daylight">
+      <span aria-hidden="true" class="shot-corner first"></span><span aria-hidden="true" class="shot-corner last"></span>
+      <figcaption>Quadcopter · illustrative photograph <a href="https://commons.wikimedia.org/wiki/File:Quadcopter_camera_drone_in_flight.jpg">Josh Sorenson / CC0</a></figcaption>
+    </figure>
+  </section>
+  <dl class="strip block">
+    <div><dt>Detector trials</dt><dd id="detector-count">126,000</dd></div>
+    <div><dt>Closed-loop runs</dt><dd id="stress-count">5,600</dd></div>
+    <div><dt>Sampling interval</dt><dd>100 <small>ms</small></dd></div>
+    <div class="strip-link"><a href="https://github.com/292akhil2929-cmyk/cyber">Source & tests <span aria-hidden="true">↗</span></a></div>
+  </dl>
+  <p id="load-status" class="load block" role="status">Loading the recorded experiment…</p>
+  <noscript><p class="block">The charts require JavaScript. The measured results are in the PDF and CSV files below.</p></noscript>
+
+  <section class="section block" id="sweep" aria-labelledby="sweep-title">
+    <header class="section-head"><div><p class="eyebrow">DETECTOR SWEEP</p><h2 id="sweep-title">How much evidence is enough?</h2></div><p>Compare thresholds at a fixed noise level and fault size. Higher and farther right means slower response and more false switches.</p></header>
+    <div class="bench">
+      <div class="control-bar">
+        <label>Position noise SD<select id="noise" disabled></select></label>
+        <label>Persistent fault<select id="bias" disabled></select></label>
+        <label>Confirmation rule<select id="policy" disabled></select></label>
+        <label>Threshold<select id="threshold" disabled></select></label>
+      </div>
+      <div class="bench-body">
+        <div class="chart-block">
+          <div class="chart-head"><div><h3>Delay versus false fallback</h3><p class="caption">X: log(1 + false-switch percentage) spacing · Y: penalized p90</p></div></div>
+          <canvas id="trade" role="img" aria-label="Trade-off curves at the selected noise level and fault size. Use the controls for exact values."></canvas>
+          <div id="trade-legend" class="legend" aria-label="Policy colors"></div>
+          <p class="caption">Each marker is a threshold. Click a marker or use the selectors to inspect it. Early switches and misses receive the 9.0 s observation-window penalty.</p>
+        </div>
+        <aside class="inspection" aria-labelledby="inspection-title">
+          <p class="eyebrow">SELECTED OPERATING POINT</p>
+          <h3 id="inspection-title">N = 3 · 0.70 m</h3>
+          <dl>
+            <div><dt>Nominal false switches</dt><dd id="false-readout">—</dd></div>
+            <div><dt>Median delay among detections</dt><dd id="median-readout">—</dd></div>
+            <div><dt>Penalized p90</dt><dd id="p90-readout">—</dd></div>
+          </dl>
+          <p id="detection-readout" class="caption" aria-live="polite"></p>
+          <p id="uncertainty" class="caption"></p>
+        </aside>
       </div>
     </div>
-    <p id="status" role="status">Loading recorded runs…</p>
-    <noscript><p>Enable JavaScript to compare recorded runs, or download the CSV below.</p></noscript>
   </section>
-  <section class="evidence" aria-labelledby="summary-title">
-    <div class="evidence-intro"><p class="tag">30 SEEDS / PER POLICY</p><h2 id="summary-title">Across all runs</h2><p id="scenario-note">The reference and primary readings disagree from 3.0 seconds onward.</p></div>
-    <div class="table-wrap"><table><caption id="summary-caption">Sustained disagreement</caption>
-      <thead><tr><th scope="col">Policy</th><th scope="col">Fallbacks</th><th scope="col">Median delay</th><th scope="col">Median peak</th></tr></thead>
-      <tbody id="summary"><tr><td colspan="4">Loading results…</td></tr></tbody>
-    </table></div>
+
+  <section class="section block" id="replay" aria-labelledby="replay-title">
+    <header class="section-head"><div><p class="eyebrow">CLOSED-LOOP REPLAY</p><h2 id="replay-title">A switch is only the start.</h2></div><p>Observe the command tick and compare the peak, final position, and post-fallback drift across held-out runs.</p></header>
+    <div class="bench">
+      <div class="replay-meta"><label>Stress case<select id="case" disabled></select></label><p id="case-note" class="caption"></p></div>
+      <div class="chart-block replay-chart">
+        <div id="replay-legend" class="legend"></div>
+        <canvas id="trace" role="img" aria-label="Absolute displacement over 12 seconds for each policy in the selected seed-1000 replay."></canvas>
+        <div class="transport"><button id="play" type="button" disabled>Play replay</button><label class="time" for="tick">Command time <output id="clock" for="tick">3.0 s</output></label><input id="tick" type="range" min="0" max="119" value="30" disabled></div>
+        <dl id="trace-reads" class="trace-reads"></dl>
+      </div>
+      <div class="table-area"><table>
+        <caption>Median displacement over 200 held-out runs per case and policy</caption>
+        <thead><tr><th scope="col">Policy</th><th scope="col">Switched</th><th scope="col">Peak</th><th scope="col">Final at 12 s</th><th scope="col">After switch*</th></tr></thead><tbody id="stress-rows"></tbody>
+      </table><p class="caption">* Maximum distance from the switch position, computed only over switched runs. Position readouts above refer to the end of the selected command tick.</p></div>
+    </div>
   </section>
-  <footer class="page-foot"><span>Synthetic data · one-axis model</span><a href="results/summary.csv" download>All 450 runs ↓</a><a href="results/trace_seed0.csv" download>Seed 0 trace ↓</a><a href="CPS_UAV_Safety_Report.pdf">Read the report ↗</a></footer>
+  <section class="section block evidence" aria-labelledby="evidence-title">
+    <div><p class="eyebrow">REPRODUCIBILITY</p><h2 id="evidence-title">Follow the evidence.</h2></div>
+    <p>The oracle computes acceptance from immutable event sequences. It checks applied outputs over all 5,600 closed-loop runs and rejects intentionally altered traces with early switching, late switching, a dropped latch, or a wrong command.</p>
+    <ul><li><a href="CPS_UAV_Safety_Report.pdf">Six-page report <span aria-hidden="true">↗</span></a></li><li><a href="results/v2/sweep.csv" download>Detector sweep CSV <span aria-hidden="true">↓</span></a></li><li><a href="results/v2/stress.csv" download>Stress tests CSV <span aria-hidden="true">↓</span></a></li><li><a href="https://github.com/292akhil2929-cmyk/cyber">Code and reproduction steps <span aria-hidden="true">↗</span></a></li></ul>
+  </section>
 </main>
+<footer class="mast footer"><span>CS F436 / Synthetic one-axis simulations</span><a href="#content">Back to top ↑</a></footer>
 </body>
 </html>

@@ -1,34 +1,31 @@
-# Safety in UAV Cyber-Physical Systems
+# UAV safety under uncertain navigation
 
-CS F436 mini-project, Topic 2. A one-axis simulator compares normal position control with two policies that switch to a braking controller when position readings disagree.
+CS F436, Topic 2. This revision studies the engineering trade-off between fast fallback and false interventions in a synthetic, one-axis UAV model.
 
-The model uses synthetic sensor data and an ideal lateral velocity measurement. All measurements in the results come from simulation.
+## Reproduce
 
-## Run
-
-Use Python 3.10 or later. The simulator and tests use the standard library.
+Python 3.10 or later. The simulator and tests need only the standard library.
 
 ```console
-python simulate.py --seeds 30 --out results
 python -m unittest -v
+python simulate.py --seeds 200 --out results/v2
+python -m http.server 8080
 ```
 
-The first command runs each combination of five scenarios, three policies, and thirty seeds for a total of 450 runs. It writes one row per run to `results/summary.csv` and one row per tick for seed 0 to `results/trace_seed0.csv`. It also prints aggregate results. The sample console output is in `sample_run.txt`.
+Open http://localhost:8080 for the results dashboard. The GitHub-linked production deployment is https://cyber-psi-seven.vercel.app/.
 
-## How the model works
+## What the experiments measure
 
-1. Set the cross-track position and velocity to zero. The target is zero cross-track displacement.
-2. Sample two noisy position measurements every 0.10 seconds. Fault scenarios begin at tick 30 and use either a synthetic position offset, a missing value, or a shared offset.
-3. Compare the absolute position difference against 0.90 m. Switch after either one or three consecutive exceedances, depending on the policy. Both monitored policies switch immediately on a missing primary reading. Once switched, latch fallback through the end of the simulation.
-4. Select the normal position controller or the velocity-damping fallback. Clip acceleration to ±3 m/s², then advance the plant and log the applied command.
-5. Measure the absolute peak true position, first fallback tick, and delay from fault onset. The run summary leaves delay blank for nominal runs, runs with no switch, and switches before fault onset.
+- 126,000 detector trials across five consecutive-sample rules, a two-of-three comparator, seven thresholds, three sensor-noise levels, four fault magnitudes, and nominal controls. Nominal trials are generated once per setting.
+- 5,600 closed-loop simulations using a separate seed range and a fixed threshold of 0.70 m. Median peak and absolute final offset include all runs. Post-fallback drift is the largest distance from the switch position and is summarized over switched runs only.
+- Sweep delay starts at the synthetic bias onset. Conditional median uses post-fault detections. The penalized p90 scores premature switches and misses at the full 9 s observation window. Nominal false alarms are counted per 12 s run. Zero observations in 200 synthetic trials give a one-sided 95% upper bound of 1.49% under the independent-run assumption.
 
-For a quick demonstration run `python simulate.py --seeds 1 --out demo_results`. Find the `disagreement,three` trace and look at ticks 29–33. In the full experiment the three-sample policy switched in 0 of 30 nominal runs and all 30 sustained-disagreement runs.
+The plant uses fixed-step clipped acceleration and velocity damping in fallback. The gust adds 0.8 m/s² between 5 and 7 s. The velocity stress adds 0.15 m/s of bias plus AR(1) noise (coefficient 0.85, stationary SD 0.35 m/s) to the shared velocity estimate used by both controllers. All results come from simulation. The initial study's CSVs remain in `results/` for reproducibility. The revised site reads `results/v2/study.json`.
 
-## Test coverage
+## Independent acceptance checks
 
-The tests independently reconstruct the required switch from the recorded sensor stream and check the applied acceleration over all 450 runs. Focused checks cover immediate fallback on position loss, two extra confirmation ticks in the sustained case, and identical switching ticks for nominal versus shared-bias runs.
+The oracle derives the required switch from immutable event indices and literal patterns. It does not call the monitor to calculate the expected answer. The tests check every recorded applied mode and fallback command in the 5,600 closed-loop runs, exhaustively compare 13,122 short event sequences across policies, and confirm rejection of early switch, late switch, dropped latch, and wrong acceleration mutations.
 
-## Web replay
+## Art credit
 
-The Vercel site replays the checked-in seed-zero trace and calculates the scenario summaries directly from the checked-in CSVs. Use the scenario controls and time slider to inspect the applied mode and deviation. The report PDF is included alongside the simulator and test output.
+[Quadcopter camera drone in flight](https://commons.wikimedia.org/wiki/File:Quadcopter_camera_drone_in_flight.jpg) by Josh Sorenson, CC0, resized and tinted in the site. Illustrative photograph.
